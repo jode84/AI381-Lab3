@@ -1,20 +1,24 @@
 # AI381 – Production-Grade ML Service
 
-A machine learning service that predicts customer churn using a FastAPI API, MLflow experiment tracking, automated model evaluation, and a Docker-based deployment workflow.
+A machine learning service that predicts customer churn using FastAPI, MLflow experiment tracking, automated model evaluation, and a Docker-based deployment workflow.
 
 ## 1. Project Overview
 
 This project develops and operates a production-oriented machine learning service for predicting whether a telecom customer is likely to cancel their subscription.
+
 > **Project Background:** This project builds on the provided Lab 2 starter service for customer churn prediction. The starter includes a FastAPI service, automated tests, a multi-stage non-root Dockerfile, and a GitHub Actions workflow. If the starter was used, its use should be acknowledged in the project submission video.
 >
 > The datasets `data/churn_v1.csv` and `data/churn_v2.csv` are carried over from the Lab 1 starter kit.
+
 The service provides:
+
 - A REST API built with FastAPI.
 - A trained churn prediction model.
 - Model training and experiment tracking using MLflow.
 - Evaluation and comparison of multiple candidate models.
 - A promotion gate to control which model becomes the champion.
 - Automated testing, security scanning, Docker image building, and publishing through GitHub Actions.
+- Kubernetes deployment using Minikube.
 
 ## 2. System Components
 
@@ -28,6 +32,8 @@ The service provides:
 | GitHub Actions | Automates testing, image building, security scanning, and publishing. |
 | Trivy | Scans the container image for security vulnerabilities. |
 | GHCR | Stores published container images. |
+| Kubernetes | Manages the application deployment and replicas. |
+| Minikube | Provides a local Kubernetes environment. |
 
 ## 3. Repository Structure
 
@@ -39,6 +45,9 @@ AI381-Lab3/
 │       └── train.yml
 ├── artifacts/
 ├── data/
+├── k8s/
+│   ├── deployment.yaml
+│   └── service.yaml
 ├── models/
 ├── scripts/
 │   ├── promote.py
@@ -56,6 +65,9 @@ AI381-Lab3/
 ├── requirements.txt
 ├── requirements-dev.txt
 ├── sample_request.json
+├── ARCHITECTURE.md
+├── COST.md
+├── RUNBOOK.md
 └── README.md
 ```
 
@@ -67,6 +79,11 @@ Make sure the following tools are installed:
 - Git
 - Docker Desktop or Docker Engine
 - Docker Compose
+
+For Kubernetes deployment:
+
+- Minikube
+- kubectl
 
 ## 5. Quick Start
 
@@ -185,6 +202,8 @@ To remove the server and its stored volume data:
 docker compose -f docker-compose.mlflow.yml down -v
 ```
 
+**Warning:** The `-v` option removes the associated volume and its stored data.
+
 ### Candidate Model Evaluation
 
 The training workflow compares three candidate models:
@@ -194,6 +213,7 @@ The training workflow compares three candidate models:
 - Gradient Boosting
 
 The evaluation includes:
+
 - AUC
 - F1 score
 - F1 score by contract slice
@@ -243,7 +263,27 @@ curl http://localhost:8000/health
 
 The local Docker Compose deployment configuration is available in `docker-compose.deploy.yml`.
 
-## 10. CI/CD Pipeline
+## 10. Kubernetes Deployment
+
+The project includes Kubernetes manifests for deploying the churn prediction API locally using Minikube.
+
+The Kubernetes configuration includes:
+
+- A Deployment with two application replicas.
+- Startup, liveness, and readiness probes using `/health`.
+- CPU and memory resource requests and limits.
+- A NodePort Service exposing the API on port `30080`.
+
+The manifests are located in:
+
+- `k8s/deployment.yaml`
+- `k8s/service.yaml`
+
+The current Minikube deployment uses the local image `churn-api:local`. The image must be built and loaded into Minikube before applying the manifests.
+
+For complete deployment, verification, update, rollback, and troubleshooting instructions, see [RUNBOOK.md](RUNBOOK.md).
+
+## 11. CI/CD Pipeline
 
 The GitHub Actions workflow is defined in:
 
@@ -271,9 +311,11 @@ The CI pipeline includes the following stages:
 
 The image is tagged using the short Git commit SHA to support version identification and traceability.
 
+The pull request workflow runs the testing stage. Image building, security scanning, and publishing are restricted to runs on the `main` branch.
+
 The training and promotion workflow is maintained separately in `.github/workflows/train.yml`.
 
-## 11. Testing
+## 12. Testing
 
 Run the code quality checks:
 
@@ -289,7 +331,7 @@ pytest -q
 
 The tests cover the API and related project functionality.
 
-## 12. Additional Documentation
+## 13. Additional Documentation
 
 | Document | Description |
 |---|---|
@@ -299,6 +341,7 @@ The tests cover the API and related project functionality.
 | [COST.md](COST.md) | Infrastructure cost estimates and assumptions. |
 
 ---
+
 **Course:** AI381 – Machine Learning Operations
 **Institution:** Jordan University of Science and Technology (JUST)
 **Semester:** Fall 2026/2027
