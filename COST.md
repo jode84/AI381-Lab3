@@ -20,6 +20,7 @@ The cost analysis is based on the following assumptions:
 - The development team uses existing computers and internet connections.
 - No paid Azure, AWS, or other cloud infrastructure is included.
 - No additional hardware is purchased specifically for this project.
+- Kubernetes deployment uses two API replicas with defined CPU and memory requests and limits.
 
 ## 3. Cost Breakdown
 
@@ -55,7 +56,26 @@ The main resources consumed are:
 
 These resources are provided by existing computers and are not treated as new infrastructure purchases.
 
-### 4.2 Electricity
+### 4.2 Kubernetes Resource Allocation
+
+The Kubernetes Deployment is configured to run two API replicas.
+
+Each replica has the following resource allocation:
+
+| Resource | Per Replica | Total (2 Replicas) |
+|---|---:|---:|
+| CPU Request | 100m | 200m |
+| CPU Limit | 500m | 1000m (1 CPU) |
+| Memory Request | 256 Mi | 512 Mi |
+| Memory Limit | 512 Mi | 1024 Mi (1 Gi) |
+
+The total resource requests represent the minimum resources Kubernetes schedules for the two API replicas.
+
+The total limits represent the maximum CPU and memory allocation configured for these replicas.
+
+These values describe configured resource allocation, not measured actual consumption. Actual usage depends on request traffic, model inference activity, and the available host resources.
+
+### 4.3 Electricity
 
 Electricity consumption is an operational cost of running the local environment.
 
@@ -67,7 +87,7 @@ The actual amount depends on the computer's power consumption, usage duration, a
 
 No fixed electricity amount is assumed because these values have not been measured.
 
-### 4.3 Storage
+### 4.4 Storage
 
 Local storage is used for:
 
@@ -81,7 +101,9 @@ The project uses existing disk storage, so no separate storage purchase is inclu
 
 ## 5. CI/CD and Container Registry Costs
 
-GitHub Actions executes automated testing, code quality checks, Docker image building, and security scanning.
+GitHub Actions executes automated testing, code quality checks, Docker image building, security scanning, and image publishing.
+
+The CI workflow runs the test stage and, on the main branch, builds the Docker image, performs security scanning, and publishes the image to GitHub Container Registry (GHCR).
 
 The baseline cost is assumed to be zero if the repository remains within the applicable free usage allowance.
 
@@ -136,6 +158,8 @@ The following practices help keep project costs low:
 ## 9. Conclusion
 
 The project can be developed, tested, and demonstrated using a local infrastructure setup without purchasing additional cloud resources.
+
+The Kubernetes configuration defines the CPU and memory resources allocated to the two API replicas, while actual consumption depends on workload and runtime conditions.
 
 The estimated additional infrastructure spending is zero under the stated assumptions. Electricity, existing hardware, internet access, and possible GitHub usage beyond free allowances remain separate operational considerations.
 
