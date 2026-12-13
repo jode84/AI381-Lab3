@@ -47,3 +47,22 @@ def test_metrics_endpoint_exposes_prometheus_metrics(client, customer):
     text = client.get("/metrics").text
     assert "http_requests_total" in text
     assert "churn_prediction_probability_bucket" in text
+
+def test_request_counter_tracks_api_requests(client):
+    """Verify that successful API requests are counted by Prometheus."""
+    before = client.get("/metrics").text
+
+    response = client.get("/health")
+    assert response.status_code == 200
+
+    after = client.get("/metrics").text
+
+    metric_prefix = 'http_requests_total{path="/health",status="200"}'
+
+    def get_count(metrics_text):
+        for line in metrics_text.splitlines():
+            if line.startswith(metric_prefix):
+                return float(line.split()[-1])
+        return 0.0
+
+    assert get_count(after) == get_count(before) + 1
