@@ -279,7 +279,9 @@ The manifests are located in:
 - `k8s/deployment.yaml`
 - `k8s/service.yaml`
 
-The current Minikube deployment uses the local image `churn-api:local`. The image must be built and loaded into Minikube before applying the manifests.
+The Minikube deployment uses the tested GHCR image `ghcr.io/jode84/ai381-lab3:d88537f`.
+
+The deployment, rolling update, health check, prediction, and rollback were successfully tested on Minikube.
 
 For complete deployment, verification, update, rollback, and troubleshooting instructions, see [RUNBOOK.md](RUNBOOK.md).
 
