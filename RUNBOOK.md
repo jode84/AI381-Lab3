@@ -428,8 +428,8 @@ kubectl get nodes
 ### 11.2 Pull and Load the Tested Image
 
 ```bash
-docker pull ghcr.io/jode84/ai381-lab3:d88537f
-minikube image load ghcr.io/jode84/ai381-lab3:d88537f
+docker pull ghcr.io/jode84/mlops-project-1:aff1a1c
+minikube image load ghcr.io/jode84/mlops-project-1:aff1a1c
 ```
 
 ### 11.3 Deploy the Application
@@ -471,7 +471,7 @@ curl -X POST http://localhost:8080/predict -H "Content-Type: application/json" -
 Verified results:
 
 - Health status: ok
-- Model version: d88537f
+- Model version: aff1a1c
 - Churn probability: 0.827
 - MLflow model version: 1
 - MLflow run ID: a861143689a648558fd6cc7711587bbc
@@ -480,7 +480,7 @@ Verified results:
 ### 11.5 Rolling Update
 
 ```bash
-kubectl set image deployment/churn-api churn-api=ghcr.io/jode84/ai381-lab3:d88537f
+kubectl set image deployment/churn-api churn-api=ghcr.io/jode84/mlops-project-1:aff1a1c
 kubectl rollout status deployment/churn-api --timeout=180s
 ```
 
