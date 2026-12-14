@@ -279,7 +279,7 @@ The manifests are located in:
 - `k8s/deployment.yaml`
 - `k8s/service.yaml`
 
-The Minikube deployment uses the tested GHCR image `ghcr.io/jode84/ai381-lab3:d88537f`.
+The Minikube deployment uses the tested GHCR image `ghcr.io/jode84/mlops-project-1:aff1a1c`.
 
 The deployment, rolling update, health check, prediction, and rollback were successfully tested on Minikube.
 

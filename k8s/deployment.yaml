@@ -21,7 +21,7 @@ spec:
     spec:
       containers:
         - name: churn-api
-          image: ghcr.io/jode84/ai381-lab3:d88537f
+          image: ghcr.io/jode84/mlops-project-1:aff1a1c
           imagePullPolicy: IfNotPresent
 
           ports:
