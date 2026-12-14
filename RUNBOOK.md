@@ -12,7 +12,7 @@ It covers:
 - Running automated tests and smoke tests.
 - Common operational issues and recovery steps.
 
-The Kubernetes/Minikube deployment instructions will be added after the final deployment manifests and configuration are integrated into the repository.
+This runbook also covers the tested Kubernetes/Minikube deployment, rolling updates, and rollback procedures.
 
 ## 2. Prerequisites
 
@@ -400,21 +400,106 @@ Do not remove persistent MLflow volumes during application recovery.
 
 ### Kubernetes / Minikube Recovery
 
-**Pending deployment integration.**
+Rollback was successfully tested on Minikube.
 
-The exact recovery and rollback commands will be documented after the final Kubernetes Deployment name, manifests, image tags, and deployment procedure are confirmed.
+```bash
+kubectl rollout history deployment/churn-api
+kubectl rollout undo deployment/churn-api
+kubectl rollout status deployment/churn-api --timeout=180s
+kubectl get pods
+```
 
-## 11. Deployment Notes
+The tested rollback restored `churn-api:local` from the GHCR image `d88537f`. Both replicas became Running, and health and prediction checks succeeded.
 
-The project includes a Minikube deployment requirement. The final operational instructions must match the actual Kubernetes manifests and deployment process committed to the repository.
+The previous image must remain available in Minikube.
 
-This section will be updated with:
-- Minikube startup and status checks.
-- Kubernetes deployment commands.
-- Service access instructions.
-- Pod and deployment health checks.
-- Logs and troubleshooting.
-- Rollback procedure.
+Note: `kubectl rollout undo` does not update the last-applied configuration annotation. For declarative recovery, restore the previous known-good manifest and apply it.
+
+## 11. Kubernetes Deployment
+
+### 11.1 Start Minikube
+
+```bash
+minikube start --driver=docker
+minikube status
+kubectl get nodes
+```
+
+### 11.2 Pull and Load the Tested Image
+
+```bash
+docker pull ghcr.io/jode84/ai381-lab3:d88537f
+minikube image load ghcr.io/jode84/ai381-lab3:d88537f
+```
+
+### 11.3 Deploy the Application
+
+```bash
+kubectl apply -f k8s/
+kubectl rollout status deployment/churn-api --timeout=180s
+kubectl get deployments
+kubectl get pods
+kubectl get services
+```
+
+Deployment configuration:
+
+- Deployment: churn-api
+- Replicas: 2
+- Container port: 8000
+- Service type: NodePort
+- NodePort: 30080
+- Startup, readiness and liveness probes: /health
+- CPU request/limit: 100m/500m
+- Memory request/limit: 256Mi/512Mi
+
+### 11.4 Access and Verify the API
+
+In a separate terminal:
+
+```bash
+kubectl port-forward service/churn-api 8080:8000
+```
+
+Keep that terminal running. In another terminal:
+
+```bash
+curl http://localhost:8080/health
+curl -X POST http://localhost:8080/predict -H "Content-Type: application/json" -d @sample_request.json
+```
+
+Verified results:
+
+- Health status: ok
+- Model version: d88537f
+- Churn probability: 0.827
+- MLflow model version: 1
+- MLflow run ID: a861143689a648558fd6cc7711587bbc
+- Deployment availability: 2/2 replicas
+
+### 11.5 Rolling Update
+
+```bash
+kubectl set image deployment/churn-api churn-api=ghcr.io/jode84/ai381-lab3:d88537f
+kubectl rollout status deployment/churn-api --timeout=180s
+```
+
+Restart port-forwarding after a rollout if its selected pod was replaced. Verify health and prediction again.
+
+Keep the deployment manifest synchronized with the intended image version and commit the change to Git.
+
+### 11.6 Troubleshooting
+
+```bash
+kubectl get pods
+kubectl describe deployment churn-api
+kubectl logs -l app=churn-api --tail=100
+kubectl get events --sort-by=.metadata.creationTimestamp
+```
+
+For image loading errors, verify that the image exists in Minikube. For unhealthy pods, inspect logs and health probes.
+
+Pod recovery was also tested successfully: deleting one pod caused Kubernetes to create a replacement automatically.
 
 ## 12. Operational Best Practices
 
