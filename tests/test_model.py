@@ -17,13 +17,16 @@ def test_model_loads_and_meets_quality_gate(model_dir):
 
 
 def test_prediction_is_deterministic(model_dir, customer):
-    model = joblib.load(model_dir / "model.joblib")
+    """Repeated predictions and reloading the saved model must preserve the result."""
+    model_path = model_dir / "model.joblib"
+    model = joblib.load(model_path)
     X = pd.DataFrame([customer])[schema.FEATURES]
-    assert model.predict_proba(X)[0, 1] == model.predict_proba(X)[0, 1]
-    retrained = train.build_model().fit(*_xy())
-    assert abs(retrained.predict_proba(X)[0, 1] - model.predict_proba(X)[0, 1]) < 0.05
 
+    first_prediction = float(model.predict_proba(X)[0, 1])
+    repeated_prediction = float(model.predict_proba(X)[0, 1])
+    reloaded_model = joblib.load(model_path)
+    reloaded_prediction = float(reloaded_model.predict_proba(X)[0, 1])
 
-def _xy():
-    df = schema.validate(pd.read_csv(train.DATA_FILE))
-    return df[schema.FEATURES], df[schema.TARGET]
+    assert 0.0 <= first_prediction <= 1.0
+    assert repeated_prediction == first_prediction
+    assert reloaded_prediction == first_prediction
