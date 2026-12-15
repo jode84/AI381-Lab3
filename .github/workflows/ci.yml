@@ -1,3 +1,4 @@
+
 # Lab 2: test every pull request; on main, build, smoke-test, scan and publish the image.
 # Every third-party action is pinned to a full commit SHA (tags can be moved: see the Trivy
 # compromise of March 2026). Update pins on purpose, never by accident.
@@ -5,16 +6,15 @@
 name: ci
 
 on:
-  pull_request:
+  pull_request: # every pull request: test is the required check that protects main
     branches: [main]
 
-  push:
+  push: # build and publish only when the service itself changes
     branches: [main]
     paths:
       - "src/**"
       - "tests/**"
       - "data/**"
-      - "artifacts/**"
       - "requirements*.txt"
       - "Dockerfile"
       - ".github/workflows/ci.yml"
@@ -98,7 +98,7 @@ jobs:
             echo "### Shipped"
             echo "| | |"
             echo "|---|---|"
-            printf '| Image | `%s` |\n' "$IMAGE"
-            printf '| Digest | `%s` |\n' "$DIGEST"
-            printf '| Model | `%s` |\n' "$(cat health.json)"
+            echo "| Image | \`$IMAGE\` |"
+            echo "| Digest | \`$DIGEST\` |"
+            echo "| Model | \`$(cat health.json)\` |"
           } >> "$GITHUB_STEP_SUMMARY"
