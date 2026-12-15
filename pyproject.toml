@@ -5,6 +5,9 @@ target-version = "py312"
 [tool.ruff.lint]
 select = ["E", "F", "I"]
 
+[tool.ruff.lint.per-file-ignores]
+"llm/tests/fake_llm.py" = ["E501"]
+
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "llm/tests"]
 filterwarnings = ["ignore::DeprecationWarning"]
