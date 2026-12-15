@@ -38,7 +38,7 @@ The service provides:
 ## 3. Repository Structure
 
 ```text
-AI381-Lab3/
+mlops-project-1/
 ├── .github/
 │   └── workflows/
 │       ├── ci.yml
