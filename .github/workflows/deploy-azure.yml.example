@@ -20,9 +20,9 @@ permissions:
   contents: read
 
 env:
-  RESOURCE_GROUP: ai381-lab3-rg          # CHANGE if you named it differently
+  RESOURCE_GROUP: mlops-project-1-rg          # CHANGE if you named it differently
   APP_NAME: ai381-churn-api              # CHANGE: lowercase letters, digits and dashes
-  ENVIRONMENT: ai381-lab3-env            # CHANGE if you named it differently
+  ENVIRONMENT: mlops-project-1-env            # CHANGE if you named it differently
 
 jobs:
   deploy:
