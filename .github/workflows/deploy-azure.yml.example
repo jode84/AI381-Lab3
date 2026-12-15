@@ -21,7 +21,7 @@ permissions:
 
 env:
   RESOURCE_GROUP: mlops-project-1-rg          # CHANGE if you named it differently
-  APP_NAME: ai381-churn-api              # CHANGE: lowercase letters, digits and dashes
+  APP_NAME: mlops-churn-api              # CHANGE: lowercase letters, digits and dashes
   ENVIRONMENT: mlops-project-1-env            # CHANGE if you named it differently
 
 jobs:
