@@ -9,7 +9,7 @@ TARGET = "churn"
 
 # Columns that an upstream team renamed, mapped back to the names the model expects.
 # Lab 1, Twist 1: churn_v2.csv renamed monthly_charges to monthly_fee.
-RENAMES: dict[str, str] = {}
+RENAMES: dict[str, str] = {"monthly_fee": "monthly_charges"}
 
 
 class SchemaError(ValueError):
@@ -18,6 +18,15 @@ class SchemaError(ValueError):
 
 def validate(df: pd.DataFrame, need_target: bool = True) -> pd.DataFrame:
     """Apply known renames, then fail loudly and clearly if a required column is missing."""
+    collisions = [
+        (old, new)
+        for old, new in RENAMES.items()
+        if old in df.columns and new in df.columns
+    ]
+    if collisions:
+        details = ", ".join(f"both '{old}' and '{new}'" for old, new in collisions)
+        raise SchemaError(f"Schema check failed: conflicting renamed columns ({details}).")
+
     df = df.rename(columns=RENAMES)
     required = FEATURES + ([TARGET] if need_target else [])
     missing = [c for c in required if c not in df.columns]
