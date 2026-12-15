@@ -38,8 +38,8 @@ docker compose version
 Clone the repository and navigate to the project directory:
 
 ```bash
-git clone https://github.com/jode84/AI381-Lab3.git
-cd AI381-Lab3
+git clone https://github.com/jode84/mlops-project-1.git
+cd mlops-project-1
 ```
 
 Create and activate a virtual environment.
