@@ -50,7 +50,7 @@ flowchart TD
     N --> O["Trivy Security Scan"]
     O --> P["Publish Image to GHCR"]
 
-    Q["Local Docker Image<br/>churn-api:local"] --> R["Minikube"]
+    Q["Pinned GHCR Image<br/>ghcr.io/jode84/mlops-project-1:aff1a1c"] --> R["Minikube"]
     R --> S["Kubernetes Deployment"]
     S --> T["API Pods<br/>2 Replicas"]
     U["Kubernetes Service<br/>NodePort 30080"] --> T
@@ -59,7 +59,7 @@ flowchart TD
     T --> W["Health Probes<br/>/health"]
 ```
 
-The model training workflow and CI/CD workflow are maintained separately. The CI pipeline publishes validated images to GHCR, while the current Kubernetes deployment uses a locally available Docker image.
+The model training workflow and CI/CD workflow are maintained separately. The CI pipeline publishes validated images to GHCR. The Kubernetes manifest remains pinned to the GHCR image tag recorded as Minikube-tested; newer CI image tags are not deployed automatically.
 
 ## 3. Main Components
 
@@ -219,7 +219,7 @@ The Deployment configuration has the following settings:
 |---|---|
 | Deployment name | `churn-api` |
 | Replicas | 2 |
-| Container image | `churn-api:local` |
+| Container image | `ghcr.io/jode84/mlops-project-1:aff1a1c` |
 | Image pull policy | `IfNotPresent` |
 | Container port | 8000 |
 | Model directory | `/app/models` |
@@ -272,7 +272,7 @@ The local Minikube deployment follows these steps:
 
 The CI workflow separately publishes validated container images to GHCR.
 
-The current Kubernetes Deployment references `churn-api:local` with the `IfNotPresent` image pull policy. Therefore, this image must be available inside Minikube before deploying the manifests. The current manifests do not configure automatic deployment from GHCR.
+The current Kubernetes Deployment references the pinned GHCR image `ghcr.io/jode84/mlops-project-1:aff1a1c` with the `IfNotPresent` image pull policy. The RUNBOOK documents pulling and loading this tested image into Minikube before deployment. Publishing a newer image to GHCR does not automatically update the Kubernetes Deployment; a new tag must be verified on Minikube before changing the manifest.
 
 ## 10. Repository Documentation
 
@@ -292,9 +292,9 @@ The Kubernetes deployment uses Minikube as a local environment.
 
 The current Kubernetes manifests define the API Deployment and NodePort Service.
 
-The CI workflow publishes container images to GHCR, while the Kubernetes Deployment currently references the local image `churn-api:local`.
+The CI workflow publishes commit-tagged container images to GHCR, while the Kubernetes Deployment remains pinned to `ghcr.io/jode84/mlops-project-1:aff1a1c`, the image recorded as Minikube-tested in the RUNBOOK.
 
-The Kubernetes rollback procedure is documented using the standard Deployment rollout mechanism. Its successful execution has not yet been independently verified.
+The RUNBOOK records a successful Minikube rollback test and provides the detailed recovery commands.
 
 ---
 
