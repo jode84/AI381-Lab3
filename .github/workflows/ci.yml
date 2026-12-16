@@ -1,4 +1,3 @@
-
 # Run quality checks for pull requests; build, scan and publish the service image on main.
 # Third-party actions are pinned to full commit SHAs.
 name: ci
@@ -92,5 +91,10 @@ jobs:
           echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
           docker push "$IMAGE"
           DIGEST=$(docker inspect --format='{{index .RepoDigests 0}}' "$IMAGE")
-          printf '### Published MLOps Churn API\n| Image | `%s` |\n|---|---|\n| Digest | `%s` |\n| Model metadata | `%s` |\n' \\
-            "$IMAGE" "$DIGEST" "$(cat health.json)" >> "$GITHUB_STEP_SUMMARY"
+          {
+            printf '%s\n' '### Published MLOps Churn API'
+            printf '| Image | `%s` |\n' "$IMAGE"
+            printf '%s\n' '|---|---|'
+            printf '| Digest | `%s` |\n' "$DIGEST"
+            printf '| Model metadata | `%s` |\n' "$(cat health.json)"
+          } >> "$GITHUB_STEP_SUMMARY"
