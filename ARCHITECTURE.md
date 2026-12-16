@@ -50,7 +50,7 @@ flowchart TD
     N --> O["Trivy Security Scan"]
     O --> P["Publish Image to GHCR"]
 
-    Q["Pinned GHCR Image<br/>mlops-churn-api:local"] --> R["Minikube"]
+    Q["Local Minikube Image<br/>mlops-churn-api:local"] --> R["Minikube"]
     R --> S["Kubernetes Deployment"]
     S --> T["API Pods<br/>2 Replicas"]
     U["Kubernetes Service<br/>NodePort 30080"] --> T
@@ -59,7 +59,7 @@ flowchart TD
     T --> W["Health Probes<br/>/health"]
 ```
 
-The model training workflow and CI/CD workflow are maintained separately. The CI pipeline publishes validated images to GHCR. The Kubernetes manifest remains pinned to the GHCR image tag recorded as Minikube-tested; newer CI image tags are not deployed automatically.
+The model training workflow and CI/CD workflow are maintained separately. The CI pipeline publishes validated images to GHCR. The Kubernetes manifest uses the local Minikube image `mlops-churn-api:local`; a newer GHCR image is deployed only after its tag is selected in the manifest and the rollout is verified.
 
 ## 3. Main Components
 
