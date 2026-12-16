@@ -1,4 +1,4 @@
-# Lab 3, Part 6, option A: deploy to Azure Container Apps from GitHub Actions with OIDC (no stored passwords).
+# Optional deployment example: deploy MLOps Churn API to Azure Container Apps using GitHub Actions OIDC (no stored passwords).
 # This file ends in .example so it does NOT run. If you choose the Azure option:
 #   1. Do the one-time Azure setup from the lab page (resource group, environment, app registration, federated credential).
 #   2. Add three repository secrets: AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID (not passwords).

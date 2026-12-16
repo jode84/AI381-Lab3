@@ -1,8 +1,8 @@
-# Cost Analysis – AI381 Production-Grade ML Service
+# Cost Analysis — MLOps Project 1 / MLOps Churn API
 
 ## 1. Overview
 
-This document estimates the infrastructure and operational costs of the AI381 Production-Grade ML Service.
+This document estimates the infrastructure and operational costs of the MLOps Project 1.
 
 The project is designed to run locally using Docker and Minikube. No paid cloud hosting service is assumed in the baseline deployment.
 

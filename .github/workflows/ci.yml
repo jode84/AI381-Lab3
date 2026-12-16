@@ -1,15 +1,13 @@
 
-# Lab 2: test every pull request; on main, build, smoke-test, scan and publish the image.
-# Every third-party action is pinned to a full commit SHA (tags can be moved: see the Trivy
-# compromise of March 2026). Update pins on purpose, never by accident.
-
+# Run quality checks for pull requests; build, scan and publish the service image on main.
+# Third-party actions are pinned to full commit SHAs.
 name: ci
 
 on:
-  pull_request: # every pull request: test is the required check that protects main
+  pull_request:
     branches: [main]
 
-  push: # build and publish only when the service itself changes
+  push:
     branches: [main]
     paths:
       - "src/**"
@@ -17,6 +15,7 @@ on:
       - "data/**"
       - "requirements*.txt"
       - "Dockerfile"
+      - "docker-compose.deploy.yml"
       - ".github/workflows/ci.yml"
 
   workflow_dispatch:
@@ -26,12 +25,11 @@ permissions:
 
 jobs:
   test:
-    name: test
+    name: lint, train baseline and test
     runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: "3.12"
@@ -43,14 +41,14 @@ jobs:
       - name: Lint
         run: ruff check .
 
-      - name: Train (the quality gate is inside)
+      - name: Train baseline model
         run: python -m src.train.train
 
-      - name: Test
-        run: pytest -q tests
+      - name: Run automated tests
+        run: pytest -q
 
   build:
-    name: build, scan and publish
+    name: build, smoke test, scan and publish
     needs: test
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
@@ -62,15 +60,15 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Name the image after the commit
-        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+      - name: Set the MLOps Churn API image name
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/mlops-churn-api:${GITHUB_SHA::7}" >> "$GITHUB_ENV"
 
-      - name: Build
+      - name: Build image
         run: docker build --build-arg GIT_SHA="$GITHUB_SHA" -t "$IMAGE" .
 
       - name: Smoke test the container
         run: |
-          docker run -d --name api -p 8000:8000 "$IMAGE"
+          docker run -d --name mlops-churn-api -p 8000:8000 "$IMAGE"
           for i in $(seq 1 30); do
             curl -fs localhost:8000/health >/dev/null && break
             sleep 1
@@ -81,7 +79,7 @@ jobs:
             -d @sample_request.json
           grep -q "${GITHUB_SHA::7}" health.json
 
-      - name: Scan with Trivy (fail on fixable critical issues)
+      - name: Scan image with Trivy
         uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # v0.35.0
         with:
           image-ref: ${{ env.IMAGE }}
@@ -89,16 +87,15 @@ jobs:
           ignore-unfixed: true
           exit-code: "1"
 
-      - name: Publish to GHCR
+      - name: Publish image to GHCR
         run: |
           echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
           docker push "$IMAGE"
           DIGEST=$(docker inspect --format='{{index .RepoDigests 0}}' "$IMAGE")
           {
-            echo "### Shipped"
-            echo "| | |"
+            echo "### Published MLOps Churn API"
+            echo "| Image | `$IMAGE` |"
             echo "|---|---|"
-            echo "| Image | \`$IMAGE\` |"
-            echo "| Digest | \`$DIGEST\` |"
-            echo "| Model | \`$(cat health.json)\` |"
+            echo "| Digest | `$DIGEST` |"
+            echo "| Model metadata | `$(cat health.json)` |"
           } >> "$GITHUB_STEP_SUMMARY"

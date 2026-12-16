@@ -1,4 +1,4 @@
-# Lab 3, Part 1: an MLflow tracking server on your laptop (and in the CI runner).
+# MLOps Project 1: local MLflow experiment tracking for the churn service.
 #   docker compose -f docker-compose.mlflow.yml up -d --wait
 #   open http://localhost:5000
 # Runs and models are kept in the "mlflow-data" volume, so they survive restarts.

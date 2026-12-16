@@ -1,4 +1,4 @@
-# System Architecture - AI381 Production-Grade ML Service
+# System Architecture — MLOps Project 1 / MLOps Churn API
 
 ## 1. Overview
 
@@ -50,7 +50,7 @@ flowchart TD
     N --> O["Trivy Security Scan"]
     O --> P["Publish Image to GHCR"]
 
-    Q["Pinned GHCR Image<br/>ghcr.io/jode84/mlops-project-1:aff1a1c"] --> R["Minikube"]
+    Q["Local Minikube Image<br/>mlops-churn-api:local"] --> R["Minikube"]
     R --> S["Kubernetes Deployment"]
     S --> T["API Pods<br/>2 Replicas"]
     U["Kubernetes Service<br/>NodePort 30080"] --> T
@@ -59,7 +59,7 @@ flowchart TD
     T --> W["Health Probes<br/>/health"]
 ```
 
-The model training workflow and CI/CD workflow are maintained separately. The CI pipeline publishes validated images to GHCR. The Kubernetes manifest remains pinned to the GHCR image tag recorded as Minikube-tested; newer CI image tags are not deployed automatically.
+The model training workflow and CI/CD workflow are maintained separately. The CI pipeline publishes validated images to GHCR. The Kubernetes manifest uses the local Minikube image `mlops-churn-api:local`; a newer GHCR image is deployed only after its tag is selected in the manifest and the rollout is verified.
 
 ## 3. Main Components
 
@@ -217,9 +217,9 @@ The Deployment configuration has the following settings:
 
 | Setting | Value |
 |---|---|
-| Deployment name | `churn-api` |
+| Deployment name | `mlops-churn-api` |
 | Replicas | 2 |
-| Container image | `ghcr.io/jode84/mlops-project-1:aff1a1c` |
+| Container image | `mlops-churn-api:local` |
 | Image pull policy | `IfNotPresent` |
 | Container port | 8000 |
 | Model directory | `/app/models` |
@@ -249,13 +249,13 @@ The Kubernetes Service exposes the API using NodePort.
 
 | Setting | Value |
 |---|---|
-| Service name | `churn-api` |
+| Service name | `mlops-churn-api` |
 | Service type | NodePort |
 | Service port | 8000 |
 | Target port | 8000 |
 | NodePort | 30080 |
 
-The Service routes incoming requests to the available API Pods selected by the `app: churn-api` label.
+The Service routes incoming requests to the available API Pods selected by the `app: mlops-churn-api` label.
 
 ## 9. Deployment and Request Flow
 
@@ -272,7 +272,7 @@ The local Minikube deployment follows these steps:
 
 The CI workflow separately publishes validated container images to GHCR.
 
-The current Kubernetes Deployment references the pinned GHCR image `ghcr.io/jode84/mlops-project-1:aff1a1c` with the `IfNotPresent` image pull policy. The RUNBOOK documents pulling and loading this tested image into Minikube before deployment. Publishing a newer image to GHCR does not automatically update the Kubernetes Deployment; a new tag must be verified on Minikube before changing the manifest.
+The Kubernetes Deployment uses the local image `mlops-churn-api:local` with `IfNotPresent`. The RUNBOOK builds that image inside Minikube before applying the manifests. CI separately publishes versioned images to GHCR; updating a deployed version requires changing the manifest and verifying the rollout.
 
 ## 10. Repository Documentation
 
@@ -292,7 +292,7 @@ The Kubernetes deployment uses Minikube as a local environment.
 
 The current Kubernetes manifests define the API Deployment and NodePort Service.
 
-The CI workflow publishes commit-tagged container images to GHCR, while the Kubernetes Deployment remains pinned to `ghcr.io/jode84/mlops-project-1:aff1a1c`, the image recorded as Minikube-tested in the RUNBOOK.
+The CI workflow publishes commit-tagged images to `ghcr.io/jode84/mlops-churn-api:<commit-sha>`. The local Minikube workflow uses `mlops-churn-api:local` as documented in RUNBOOK.md.
 
 The RUNBOOK records a successful Minikube rollback test and provides the detailed recovery commands.
 
