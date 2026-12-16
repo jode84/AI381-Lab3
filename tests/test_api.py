@@ -1,4 +1,6 @@
-"""API contract tests: what callers of the service can rely on."""
+"""API contract tests for health, prediction, and error handling."""
+
+import pytest
 
 
 def test_health_reports_model_version(client):
@@ -17,21 +19,45 @@ def test_predict_returns_a_probability(client, customer):
     assert body["model_version"]
 
 
-def test_invalid_input_is_rejected(client, customer):
-    invalid_payloads = [
-        {**customer, "contract": "weekly"},
-        {**customer, "support_calls": -1},
-        {**customer, "tenure_months": 121},
-        {**customer, "monthly_charges": 0},
-        {"tenure_months": 5},
-    ]
-    for payload in invalid_payloads:
-        response = client.post("/predict", json=payload)
-        assert response.status_code == 422
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("contract", "weekly"),
+        ("support_calls", -1),
+        ("tenure_months", 121),
+        ("monthly_charges", 0),
+        ("internet_service", "satellite"),
+        ("tenure_months", -1),
+    ],
+)
+def test_predict_rejects_invalid_field_values(client, customer, field, value):
+    payload = {**customer, field: value}
+    response = client.post("/predict", json=payload)
+    assert response.status_code == 422
+
+
+def test_predict_rejects_missing_required_field(client, customer):
+    payload = {key: value for key, value in customer.items() if key != "monthly_charges"}
+    response = client.post("/predict", json=payload)
+    assert response.status_code == 422
+
+
+def test_predict_rejects_malformed_json(client):
+    response = client.post("/predict", content="{not-valid-json", headers={"Content-Type": "application/json"})
+    assert response.status_code == 422
+
+
+def test_unknown_endpoint_returns_404(client):
+    response = client.get("/not-a-real-endpoint")
+    assert response.status_code == 404
+
+
+def test_wrong_http_method_returns_405(client):
+    response = client.get("/predict")
+    assert response.status_code == 405
 
 
 def test_risky_customer_scores_higher_than_loyal_customer(client):
-    """A new, unhappy month-to-month customer should look riskier than a loyal one."""
     risky = {
         "tenure_months": 2,
         "monthly_charges": 110,
