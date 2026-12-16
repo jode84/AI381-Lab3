@@ -1,4 +1,4 @@
-# AI381 – Production-Grade ML Service
+# MLOps Project 1 — Production-Grade Customer Churn Service
 
 A machine learning service that predicts customer churn using FastAPI, MLflow experiment tracking, automated model evaluation, and a Docker-based deployment workflow.
 
@@ -86,6 +86,20 @@ For Kubernetes deployment:
 - kubectl
 
 ## 5. Quick Start
+
+### One-command start (Docker)
+
+Build and start the API with one command:
+
+```bash
+docker compose -f docker-compose.deploy.yml up --build -d
+```
+
+Check `http://localhost:8000/health` and `http://localhost:8000/docs`. Stop it with:
+
+```bash
+docker compose -f docker-compose.deploy.yml down
+```
 
 ### Install dependencies
 
@@ -246,7 +260,7 @@ A failed promotion gate prevents an unqualified candidate from being promoted.
 Build the API image:
 
 ```bash
-docker build -t churn-api:local .
+docker build -t mlops-churn-api:local .
 ```
 
 Run the container:
@@ -279,9 +293,9 @@ The manifests are located in:
 - `k8s/deployment.yaml`
 - `k8s/service.yaml`
 
-The Minikube deployment uses the tested GHCR image `ghcr.io/jode84/mlops-project-1:aff1a1c`.
+The Minikube deployment uses the tested GHCR image `mlops-churn-api:local`.
 
-The deployment, rolling update, health check, prediction, and rollback were successfully tested on Minikube.
+The repository includes Minikube manifests and verification/rollback commands in RUNBOOK.md. Run those checks in your environment before describing a deployment as verified.
 
 For complete deployment, verification, update, rollback, and troubleshooting instructions, see [RUNBOOK.md](RUNBOOK.md).
 
