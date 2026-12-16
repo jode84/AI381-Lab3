@@ -9,7 +9,7 @@ on:
     paths: ["src/train/**", "src/schema.py", "data/**", "scripts/**", "requirements.txt", "artifacts/**"]
   push:
     branches: [main]
-    paths: ["src/**", "data/**", "scripts/**", "requirements*.txt", "artifacts/**", ".github/workflows/train.yml"]
+    paths: ["src/train/**", "src/schema.py", "data/**", "scripts/**", "requirements.txt", "artifacts/**"]
   workflow_dispatch:
 
 permissions:
