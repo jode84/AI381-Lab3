@@ -35,7 +35,7 @@ if not isinstance(meta, dict) or "model_version" not in meta:
 if not hasattr(model, "predict_proba"):
     raise RuntimeError(f"Loaded model at {MODEL_PATH} does not implement predict_proba().")
 
-app = FastAPI(title="Customer Churn Prediction API", version=str(meta["model_version"]))
+app = FastAPI(title="MLOps Churn API", version=str(meta["model_version"]))
 
 REQUESTS = Counter("http_requests_total", "HTTP requests", ["path", "status"])
 LATENCY = Histogram(
