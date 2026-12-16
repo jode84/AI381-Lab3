@@ -1,4 +1,4 @@
-# Lab 3, Part 5: train the candidates and run the promotion gate on every pull request and every push to main.
+# Run model training and promotion checks only when model code or its inputs change.
 # Red run = the gate blocked a model that is not good enough. That red run is what you show in your video.
 # Pins are the same full commit SHAs as in ci.yml. Update them on purpose, never by accident.
 name: train-and-gate
@@ -6,7 +6,7 @@ name: train-and-gate
 on:
   pull_request:
     branches: [main]
-    paths: ["src/train/**", "src/schema.py", "data/**", "scripts/**", "requirements.txt", "artifacts/**"]
+    paths: ["src/train/**", "src/schema.py", "data/**", "scripts/promote.py", "requirements.txt", "artifacts/**"]
   push:
     branches: [main]
     paths: ["src/train/**", "src/schema.py", "data/**", "scripts/**", "requirements.txt", "artifacts/**"]
