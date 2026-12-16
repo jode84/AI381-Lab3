@@ -92,9 +92,9 @@ jobs:
           docker push "$IMAGE"
           DIGEST=$(docker inspect --format='{{index .RepoDigests 0}}' "$IMAGE")
           {
-            printf '%s\\n' '### Published MLOps Churn API'
-            printf '| Image | `%s` |\\n' "$IMAGE"
-            printf '%s\\n' '|---|---|'
-            printf '| Digest | `%s` |\\n' "$DIGEST"
-            printf '| Model metadata | `%s` |\\n' "$(cat health.json)"
+            printf '%s\n' '### Published MLOps Churn API'
+            printf '| Image | `%s` |\n' "$IMAGE"
+            printf '%s\n' '|---|---|'
+            printf '| Digest | `%s` |\n' "$DIGEST"
+            printf '| Model metadata | `%s` |\n' "$(cat health.json)"
           } >> "$GITHUB_STEP_SUMMARY"
