@@ -272,7 +272,7 @@ The local Minikube deployment follows these steps:
 
 The CI workflow separately publishes validated container images to GHCR.
 
-The current Kubernetes Deployment references the pinned GHCR image `ghcr.io/jode84/mlops-project-1:aff1a1c` with the `IfNotPresent` image pull policy. The RUNBOOK documents pulling and loading this tested image into Minikube before deployment. Publishing a newer image to GHCR does not automatically update the Kubernetes Deployment; a new tag must be verified on Minikube before changing the manifest.
+The Kubernetes Deployment uses the local image `mlops-churn-api:local` with `IfNotPresent`. The RUNBOOK builds that image inside Minikube before applying the manifests. CI separately publishes versioned images to GHCR; updating a deployed version requires changing the manifest and verifying the rollout.
 
 ## 10. Repository Documentation
 
@@ -292,7 +292,7 @@ The Kubernetes deployment uses Minikube as a local environment.
 
 The current Kubernetes manifests define the API Deployment and NodePort Service.
 
-The CI workflow publishes commit-tagged container images to GHCR, while the Kubernetes Deployment remains pinned to `ghcr.io/jode84/mlops-project-1:aff1a1c`, the local image built for Minikube as described in the RUNBOOK.
+The CI workflow publishes commit-tagged images to `ghcr.io/jode84/mlops-churn-api:<commit-sha>`. The local Minikube workflow uses `mlops-churn-api:local` as documented in RUNBOOK.md.
 
 The RUNBOOK records a successful Minikube rollback test and provides the detailed recovery commands.
 
