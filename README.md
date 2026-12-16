@@ -266,7 +266,7 @@ docker build -t mlops-churn-api:local .
 Run the container:
 
 ```bash
-docker run --rm -p 8000:8000 churn-api:local
+docker run --rm -p 8000:8000 mlops-churn-api:local
 ```
 
 Check the API:
@@ -293,7 +293,7 @@ The manifests are located in:
 - `k8s/deployment.yaml`
 - `k8s/service.yaml`
 
-The Minikube deployment uses the tested GHCR image `mlops-churn-api:local`.
+For local Minikube deployment, build and load the `mlops-churn-api:local` image using the steps in RUNBOOK.md. CI publishes versioned images to GHCR as `ghcr.io/jode84/mlops-churn-api:<commit-sha>`.
 
 The repository includes Minikube manifests and verification/rollback commands in RUNBOOK.md. Run those checks in your environment before describing a deployment as verified.
 
