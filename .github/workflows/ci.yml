@@ -92,10 +92,5 @@ jobs:
           echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
           docker push "$IMAGE"
           DIGEST=$(docker inspect --format='{{index .RepoDigests 0}}' "$IMAGE")
-          {
-            echo "### Published MLOps Churn API"
-            echo "| Image | `$IMAGE` |"
-            echo "|---|---|"
-            echo "| Digest | `$DIGEST` |"
-            echo "| Model metadata | `$(cat health.json)` |"
-          } >> "$GITHUB_STEP_SUMMARY"
+          printf '### Published MLOps Churn API\n| Image | `%s` |\n|---|---|\n| Digest | `%s` |\n| Model metadata | `%s` |\n' \\
+            "$IMAGE" "$DIGEST" "$(cat health.json)" >> "$GITHUB_STEP_SUMMARY"
